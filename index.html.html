@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SDR Minecraft Studio | Создание серверов</title>
+    <!-- Шрифты и иконки -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Minecraft', monospace;
+            background: #1a2a1f;
+            background-image: repeating-linear-gradient(45deg, #2c3e2b 0px, #2c3e2b 2px, #1e2d1c 2px, #1e2d1c 8px);
+            min-height: 100vh;
+            color: #f0f0e0;
+            padding: 1.5rem;
+        }
+
+        /* кубический стиль */
+        .minecraft-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 30, 20, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,200,0.1);
+            border: 2px solid #6b4c3b;
+            padding: 1.8rem;
+        }
+
+        /* шапка с блочным стилем */
+        .studio-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid #8b5a2b;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #2c2b26;
+            padding: 0.6rem 1.5rem;
+            border-radius: 16px;
+            border-left: 8px solid #ffaa3c;
+            box-shadow: inset 0 -2px 0 #1e1b16, 0 6px 12px rgba(0,0,0,0.3);
+        }
+
+        .logo-area i {
+            font-size: 2.3rem;
+            color: #ffaa3c;
+            filter: drop-shadow(2px 2px 0 #5a3e1a);
+        }
+
+        .logo-area h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            background: linear-gradient(135deg, #ffdd99, #ffb347);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .tagline-mc {
+            font-size: 0.7rem;
+            background: #3b2a1f;
+            padding: 0.3rem 0.9rem;
+            border-radius: 20px;
+            font-weight: bold;
+            color: #ffe0a3;
+        }
+
+        /* панель пользователя */
+        .auth-panel {
+            background: #1f2a1b;
+            border-radius: 40px;
+            padding: 0.5rem 1.2rem;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+            border: 1px solid #8f6b3c;
+            box-shadow: inset 0 1px 2px rgba(255,255,200,0.1), 0 4px 10px black;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: bold;
+            background: #2f3e2a;
+            padding: 5px 15px;
+            border-radius: 32px;
+        }
+
+        .user-info i {
+            font-size: 1.3rem;
+            color: #ffaa3c;
+        }
+
+        .minecraft-btn {
+            background: #3b2f24;
+            border: none;
+            font-family: 'Inter', monospace;
+            font-weight: bold;
+            padding: 8px 18px;
+            border-radius: 30px;
+            color: #f7e9c3;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 3px 0 #1f1912;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .minecraft-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 1px 0 #1f1912;
+        }
+
+        .minecraft-btn-primary {
+            background: #5e3a1f;
+            box-shadow: 0 3px 0 #2f1d0e;
+            color: #ffdd99;
+        }
+
+        .minecraft-btn-danger {
+            background: #5e2a2a;
+            box-shadow: 0 3px 0 #3a1919;
+        }
+
+        /* модальные окна (регистрация/вход) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #2c2b24;
+            border: 4px solid #b97f44;
+            border-radius: 32px;
+            width: 90%;
+            max-width: 400px;
+            padding: 2rem;
+            box-shadow: 0 20px 30px black;
+            color: #f0e6c5;
+        }
+
+        .modal-content h3 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #1f1e18;
+            border: 2px solid #7e5a38;
+            color: #ffefcf;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        /* форма добавления (только админ) */
+        .admin-panel {
+            background: #2d3424;
+            border-radius: 28px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 12px solid #ffaa3c;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+        }
+
+        .form-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            color: #ffcf8a;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            background: #151e12;
+            border: 2px solid #6b8c42;
+            border-radius: 18px;
+            padding: 12px;
+            color: white;
+            font-family: monospace;
+        }
+
+        /* галерея (блоки) */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1.5rem;
+        }
+
+        .block-card {
+            background: #1f2a1c;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 2px solid #a97c4b;
+            transition: 0.2s;
+            box-shadow: 0 12px 20px rgba(0,0,0,0.4);
+        }
+
+        .block-card:hover {
+            transform: translateY(-6px);
+            border-color: #e5a53e;
+        }
+
+        .card-img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            background: #2f3e2a;
+            border-bottom: 3px solid #e5a53e;
+        }
+
+        .card-text {
+            padding: 1rem;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            background: #222d1c;
+            color: #f5efcf;
+        }
+
+        .card-footer {
+            padding: 0.7rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            background: #141c10;
+            font-size: 0.7rem;
+        }
+
+        .delete-post-btn {
+            background: none;
+            border: none;
+            color: #ff8a7a;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 3rem;
+            background: #272e1f;
+            border-radius: 48px;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #b9b28a;
+        }
+
+        @media (max-width: 700px) {
+            .minecraft-container {
+                padding: 1rem;
+            }
+            .studio-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="minecraft-container">
+    <div class="studio-header">
+        <div class="logo-area">
+            <i class="fas fa-cube"></i>
+            <h1>SDR <span style="color:#ffaa3c;">•</span> MINECRAFT STUDIO</h1>
+            <div class="tagline-mc"><i class="fas fa-server"></i> Сервер | Packal | Обновления</div>
+        </div>
+        <div class="auth-panel" id="authPanel">
+            <!-- Динамически меняется: гость или пользователь -->
+        </div>
+    </div>
+
+    <!-- Админ-панель добавления (скрыта по умолчанию) -->
+    <div id="adminAddSection" style="display: none;">
+        <div class="admin-panel">
+            <h3 style="display: flex; gap: 8px;"><i class="fas fa-pen-ruler"></i> Панель публикации (только админ)</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>URL картинки</label>
+                    <input type="text" id="imageUrlInput" placeholder="https://i.imgur.com/example.png" value="https://picsum.photos/id/225/400/300">
+                </div>
+                <div class="form-group">
+                    <label>Текст поста</label>
+                    <textarea id="postTextInput" rows="2" placeholder="Описание обновления, механики сервера...">⚡ Новый режим на нашем сервере!</textarea>
+                </div>
+                <div class="form-group">
+                    <button id="publishBtn" class="minecraft-btn minecraft-btn-primary"><i class="fas fa-upload"></i> Опубликовать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Галерея контента -->
+    <h3 style="margin: 1rem 0 0.5rem 0;"><i class="fas fa-images"></i> Портфолио проектов / Новости сервера</h3>
+    <div id="galleryContainer" class="gallery">
+        <!-- динамические карточки -->
+    </div>
+    <footer>
+        <i class="fas fa-dragon"></i> SDR Commuunity — Все Права Защищены.  Копирование Дизайна Запрещенно!.
+    </footer>
+</div>
+
+<!-- Модалки: вход и регистрация -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-sign-in-alt"></i> Вход в гильдию</h3>
+        <input type="text" id="loginUsername" placeholder="Игрок / Логин">
+        <input type="password" id="loginPassword" placeholder="Пароль">
+        <div class="modal-buttons">
+            <button id="doLoginBtn" class="minecraft-btn minecraft-btn-primary">Войти</button>
+            <button id="closeLoginModal" class="minecraft-btn">Отмена</button>
+        </div>
+    </div>
+</div>
+
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <h3><i class="fas fa-user-plus"></i> Регистрация</h3>
+        <input type="text" id="regUsername" placeholder="Название аккаунта">
+        <input type="password" id="regPassword" placeholder="Пароль">
+        <div class="modal-buttons">
+            <button id="doRegisterBtn" class="minecraft-btn minecraft-btn-primary">Создать</button>
+            <button id="closeRegisterModal" class="minecraft-btn">Назад</button>
+        </div>
+        <p style="font-size:0.7rem; margin-top: 12px;">* SDR Commnity Все права Защищен.</p>
+    </div>
+</div>
+
+<script>
+    // ---------- Хранилище данных ----------
+    let users = [];        // { id, username, password, role }
+    let posts = [];        // { id, imageUrl, text, createdAt }
+    let currentUser = null;   // { id, username, role }
+
+    const STORAGE_USERS = 'sdr_mc_users';
+    const STORAGE_POSTS = 'sdr_mc_posts';
+    const STORAGE_CURRENT_USER = 'sdr_mc_currentUser';
+
+    // DOM элементы
+    const authPanelDiv = document.getElementById('authPanel');
+    const adminSection = document.getElementById('adminAddSection');
+    const galleryContainer = document.getElementById('galleryContainer');
+    const publishBtn = document.getElementById('publishBtn');
+    const imageUrlInput = document.getElementById('imageUrlInput');
+    const postTextInput = document.getElementById('postTextInput');
+
+    // модальные окна
+    const loginModal = document.getElementById('loginModal');
+    const registerModal = document.getElementById('registerModal');
+    const closeLoginBtn = document.getElementById('closeLoginModal');
+    const closeRegisterBtn = document.getElementById('closeRegisterModal');
+    const doLoginBtn = document.getElementById('doLoginBtn');
+    const doRegisterBtn = document.getElementById('doRegisterBtn');
+
+    // ---------- Инициализация данных ----------
+    function loadData() {
+        const storedUsers = localStorage.getItem(STORAGE_USERS);
+        if (storedUsers) {
+            users = JSON.parse(storedUsers);
+        } else {
+            // нет пользователей — при первой регистрации станет админ
+            users = [];
+        }
+
+        const storedPosts = localStorage.getItem(STORAGE_POSTS);
+        if (storedPosts) {
+            posts = JSON.parse(storedPosts);
+        } else {
+            // демо-посты для красоты
+            posts = [
+                { id: Date.now()+1, imageUrl: "https://picsum.photos/id/48/400/300", text: "🏗️ Строим уникальный лобби сервера SDR. Система классов и кастомные измерения.", createdAt: new Date().toISOString() },
+                { id: Date.now()+2, imageUrl: "https://picsum.photos/id/104/400/300", text: "⚙️ Настройка плагинов и производительности. Сервер выдержит 200+ игроков.", createdAt: new Date().toISOString() },
+                { id: Date.now()+3, imageUrl: "https://picsum.photos/id/163/400/300", text: "🎮 Мини-игры и ивенты — визитная карточка нашего сервера!", createdAt: new Date().toISOString() }
+            ];
+            savePosts();
+        }
+
+        const storedUser = localStorage.getItem(STORAGE_CURRENT_USER);
+        if (storedUser) {
+            try {
+                currentUser = JSON.parse(storedUser);
+                // верификация, что пользователь существует
+                const exists = users.find(u => u.id === currentUser.id && u.username === currentUser.username);
+                if (!exists) currentUser = null;
+            } catch(e) { currentUser = null; }
+        }
+    }
+
+    function saveUsers() {
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    }
+    function savePosts() {
+        localStorage.setItem(STORAGE_POSTS, JSON.stringify(posts));
+    }
+    function saveCurrentUser() {
+        if (currentUser) {
+            localStorage.setItem(STORAGE_CURRENT_USER, JSON.stringify(currentUser));
+        } else {
+            localStorage.removeItem(STORAGE_CURRENT_USER);
+        }
+    }
+
+    // ---------- Рендер галереи (доступна всем) ----------
+    function renderGallery() {
+        if (!galleryContainer) return;
+        if (posts.length === 0) {
+            galleryContainer.innerHTML = `<div class="empty-message"><i class="fas fa-cube"></i> Пока нет постов. Админ скоро добавит анонсы!</div>`;
+            return;
+        }
+        const isAdmin = currentUser && currentUser.role === 'admin';
+        galleryContainer.innerHTML = posts.map(post => {
+            const safeText = escapeHtml(post.text);
+            const safeImg = escapeHtml(post.imageUrl);
+            return `
+                <div class="block-card" data-post-id="${post.id}">
+                    <img class="card-img" src="${safeImg}" alt="Minecraft server screenshot" loading="lazy" onerror="this.src='https://picsum.photos/id/20/400/300'">
+                    <div class="card-text">${safeText.replace(/\n/g, '<br>')}</div>
+                    <div class="card-footer">
+                        <span><i class="far fa-clock"></i> ${new Date(post.createdAt).toLocaleDateString()}</span>
+                        ${isAdmin ? `<button class="delete-post-btn" data-id="${post.id}"><i class="fas fa-trash"></i> удалить</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        // удаление постов (только для админа)
+        if (isAdmin) {
+            document.querySelectorAll('.delete-post-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const postId = parseInt(btn.getAttribute('data-id'));
+                    if (confirm('Удалить этот пост о сервере?')) {
+                        posts = posts.filter(p => p.id !== postId);
+                        savePosts();
+                        renderGallery();
+                    }
+                });
+            });
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // ---------- UI авторизации ----------
+    function updateAuthUI() {
+        if (!authPanelDiv) return;
+        if (currentUser) {
+            const roleIcon = currentUser.role === 'admin' ? '<i class="fas fa-crown" style="color:gold"></i>' : '<i class="fas fa-user-astronaut"></i>';
+            authPanelDiv.innerHTML = `
+                <div class="user-info">
+                    ${roleIcon} <span>${escapeHtml(currentUser.username)}</span>
+                    <span style="font-size:0.7rem; background:#2e3b2a; padding:2px 8px; border-radius:20px;">${currentUser.role === 'admin' ? 'Администратор Системы' : 'Гость сервера'}</span>
+                </div>
+                <button id="logoutBtn" class="minecraft-btn minecraft-btn-danger"><i class="fas fa-sign-out-alt"></i> Выйти</button>
+            `;
+            document.getElementById('logoutBtn')?.addEventListener('click', () => {
+                currentUser = null;
+                saveCurrentUser();
+                updateAuthUI();
+                updateAdminPanelVisibility();
+                renderGallery();   // обновим кнопки удаления (исчезнут)
+            });
+        } else {
+            authPanelDiv.innerHTML = `
+                <button id="showLoginBtn" class="minecraft-btn"><i class="fas fa-key"></i> Вход</button>
+                <button id="showRegisterBtn" class="minecraft-btn minecraft-btn-primary"><i class="fas fa-user-plus"></i> Регистрация</button>
+            `;
+            document.getElementById('showLoginBtn')?.addEventListener('click', () => openModal(loginModal));
+            document.getElementById('showRegisterBtn')?.addEventListener('click', () => openModal(registerModal));
+        }
+        updateAdminPanelVisibility();
+    }
+
+    function updateAdminPanelVisibility() {
+        if (currentUser && currentUser.role === 'admin') {
+            adminSection.style.display = 'block';
+        } else {
+            adminSection.style.display = 'none';
+        }
+    }
+
+    function openModal(modal) {
+        modal.style.display = 'flex';
+    }
+    function closeModals() {
+        loginModal.style.display = 'none';
+        registerModal.style.display = 'none';
+    }
+
+    // Регистрация
+    function registerUser() {
+        const username = document.getElementById('regUsername').value.trim();
+        const password = document.getElementById('regPassword').value.trim();
+        if (!username || !password) {
+            alert('Заполни логин и пароль!');
+            return;
+        }
+        if (users.find(u => u.username.toLowerCase() === username.toLowerCase())) {
+            alert('Такой игрок уже существует!');
+            return;
+        }
+        let role = 'user';
+        if (users.length === 0) {
+            role = 'admin';
+        }
+        const newUser = {
+            id: Date.now(),
+            username: username,
+            password: password,   // упрощенно, в демо-целях
+            role: role
+        };
+        users.push(newUser);
+        saveUsers();
+        alert(role === 'admin' ? 'Ты первый — теперь ты АДМИН студии! Можешь публиковать посты.' : 'Регистрация успешна! Войди в аккаунт.');
+        closeModals();
+        document.getElementById('regUsername').value = '';
+        document.getElementById('regPassword').value = '';
+    }
+
+    function loginUser() {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value.trim();
+        const user = users.find(u => u.username === username && u.password === password);
+        if (!user) {
+            alert('Неверный логин или пароль!');
+            return;
+        }
+        currentUser = { id: user.id, username: user.username, role: user.role };
+        saveCurrentUser();
+        closeModals();
+        updateAuthUI();
+        renderGallery();   // обновляем удаление если админ
+        document.getElementById('loginUsername').value = '';
+        document.getElementById('loginPassword').value = '';
+    }
+
+    // Админ: публикация поста
+    function addNewPost() {
+        if (!currentUser || currentUser.role !== 'admin') {
+            alert('Только администратор студии может публиковать новости!');
+            return;
+        }
+        let url = imageUrlInput.value.trim();
+        let text = postTextInput.value.trim();
+        if (!url) {
+            alert('Укажи ссылку на скриншот / арт сервера');
+            return;
+        }
+        if (!text) {
+            alert('Напиши текст о новости или механике');
+            return;
+        }
+        if (!url.startsWith('http')) {
+            alert('Ссылка должна начинаться с http:// или https://');
+            return;
+        }
+        const newPost = {
+            id: Date.now(),
+            imageUrl: url,
+            text: text,
+            createdAt: new Date().toISOString()
+        };
+        posts.unshift(newPost);
+        savePosts();
+        renderGallery();
+        // очищаем текст, url оставляем для удобства
+        postTextInput.value = '';
+        imageUrlInput.value = 'https://picsum.photos/id/1/400/300';
+    }
+
+    // инициализация событий
+    function bindEvents() {
+        if (publishBtn) publishBtn.addEventListener('click', addNewPost);
+        if (closeLoginBtn) closeLoginBtn.addEventListener('click', closeModals);
+        if (closeRegisterBtn) closeRegisterBtn.addEventListener('click', closeModals);
+        if (doLoginBtn) doLoginBtn.addEventListener('click', loginUser);
+        if (doRegisterBtn) doRegisterBtn.addEventListener('click', registerUser);
+        // клик вне модалки закрывает
+        window.addEventListener('click', (e) => {
+            if (e.target === loginModal) loginModal.style.display = 'none';
+            if (e.target === registerModal) registerModal.style.display = 'none';
+        });
+    }
+
+    // Старт приложения
+    function init() {
+        loadData();
+        bindEvents();
+        updateAuthUI();
+        renderGallery();
+    }
+
+    init();
+</script>
+</body>
+</html>
